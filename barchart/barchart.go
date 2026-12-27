@@ -44,7 +44,10 @@ func (p *BarChart) XYs() []*XY {
 func (p *BarChart) ScaleXYs(xWidth int, s ScaleFunc) []XYf {
 
 	diff := p.MaxX - p.MinX
-	scaleX := float64(diff) / float64(xWidth-1)
+	var scaleX float64
+	if xWidth > 1 {
+		scaleX = float64(diff) / float64(xWidth-1)
+	}
 
 	buckets := make([]XYf, xWidth)
 	for i := range buckets {
@@ -58,9 +61,11 @@ func (p *BarChart) ScaleXYs(xWidth int, s ScaleFunc) []XYf {
 	miny, maxy := float64(p.xy[0].Y), float64(p.xy[0].Y)
 
 	for _, val := range p.xy {
-		minx := float64(p.MinX)
-		xdiff := float64(val.X) - minx
-		bi := int(xdiff / scaleX)
+		// With one column or a single X value, all points share the first bucket.
+		bi := 0
+		if scaleX != 0 {
+			bi = int((float64(val.X) - float64(p.MinX)) / scaleX)
+		}
 
 		slot := buckets[bi]
 		if slot.Y == nil {
